@@ -6,6 +6,12 @@ CLARITY_ORDER = ["FLAWLESS", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2"]
 COLOR_ORDER = ["D", "E", "F", "G", "H", "I", "J", "K"]
 MAIN_SHAPES = ["ROUND", "OVAL", "CUSHION", "RADIANT", "PRINCESS", "PEAR", "MARQUISE", "EMERALD", "HEART", "ASSCHER"]
 LABS = ["IGI", "GIA", "GCAL"]
+SORTS = {
+    "price_asc": Product.price.asc(),
+    "price_desc": Product.price.desc(),
+    "carat_asc": Product.carat.asc(),
+    "carat_desc": Product.carat.desc(),
+}
 
 def grade_range(order, best=None, worst=None):
     start = order.index(best) if best in order else 0
@@ -49,6 +55,8 @@ def build_search_query(args):
     lab = args.get("lab")
     if lab in LABS:
         query = query.filter(Product.lab == lab)
+    sort = SORTS.get(args.get("sort"), SORTS["price_asc"])
+    query = query.order_by(sort, Product.id)
     return query
 
 

@@ -36,7 +36,8 @@ def make_stone(**overrides):
     return stone
 def search_names(args):
     return {p.name for p in build_search_query(args).all()}
-
+def search_order(args):
+    return [p.name for p in build_search_query(args).all()]
 ### TEST FUNCTIONS START HERE ###
 
 def test_homepage_loads(client):
@@ -395,3 +396,12 @@ def test_search_by_grades_and_lab(client):
     assert search_names({"color_best": "E", "color_worst": "G"}) == {"vvs1 E", "vs2 G"}
     assert search_names({"lab": "GIA"}) == {"vvs1 E"}
     assert search_names({"lab": "banana"}) == {"flawless D", "vvs1 E", "vs2 G"}
+
+def test_search_sorting(client):
+    make_stone(name="medium", carat=1.5, price=150000)
+    make_stone(name="small", carat=0.5, price=50000)
+    make_stone(name="large", carat=3.0, price=400000)
+    db.session.commit()
+    assert search_order({"sort": "price_desc"}) == ["large", "medium", "small"]
+    assert search_order({}) == ["small", "medium", "large"]
+    assert search_order({"sort": "banana"}) == ["small", "medium", "large"] 
