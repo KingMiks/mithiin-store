@@ -45,6 +45,13 @@ def get_product(product_id):
 def to_cents(amount):
     return int(Decimal(str(amount)) * 100)
 
+def to_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def format_price(amount):
     dollars, cents = divmod(amount, 100)
     return f"${dollars:,}.{cents:02d}"

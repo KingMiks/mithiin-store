@@ -34,6 +34,8 @@ def make_stone(**overrides):
     stone = Product(**fields)
     db.session.add(stone)
     return stone
+def search_names(args):
+    return {p.name for p in build_search_query(args).all()}
 
 ### TEST FUNCTIONS START HERE ###
 
@@ -373,3 +375,13 @@ def test_search_by_shape(client):
     assert names == {"hex"}
     names = {p.name for p in build_search_query({}).all()}
     assert names == {"round", "oval", "hex"}
+
+def test_search_by_carat_and_price(client):
+    make_stone(name="small", carat=0.5, price=50000)
+    make_stone(name="medium", carat=1.5, price=150000)
+    make_stone(name="large", carat=3.0, price=400000)
+    db.session.commit()
+    assert search_names({"min_carat": "1"}) == {"medium", "large"}
+    assert search_names({"max_carat": "2"}) == {"small", "medium"}
+    assert search_names({"min_price": "1000", "max_price": "2000"}) == {"medium"}
+    assert search_names({"min_carat": "banana"}) == {"small", "medium", "large"}
