@@ -6,7 +6,7 @@ from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run
 from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
-from search import grade_range, CLARITY_ORDER, COLOR_ORDER
+from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -26,6 +26,16 @@ SAMPLE_STONE = {'Stone_NO': 'P86I-22',
            'StockStatus': "AVAILABLE",
     }
 
+### HELPER FUNCTIONS ###
+def make_stone(**overrides):
+    fields = {"name": "test stone", "shape": "ROUND", "carat": 1.0, "price": 100000,
+              "stock": 1, "image": "", "status": "active"}
+    fields.update(overrides)        # replace the defaults with whatever the test passes
+    stone = Product(**fields)
+    db.session.add(stone)
+    return stone
+
+### TEST FUNCTIONS START HERE ###
 
 def test_homepage_loads(client):
     response = client.get("/")
@@ -350,3 +360,16 @@ def test_grade_range_missing_or_junk():
     assert case1 == COLOR_ORDER
     assert case2 == ["FLAWLESS", "IF", "VVS1", "VVS2"]
     assert case3 == ["FLAWLESS", "IF"]
+
+def test_search_by_shape(client):
+    make_stone(name="round")
+    make_stone(name="oval",shape="OVAL")
+    make_stone(name="hidden round", status="pending")
+    make_stone(name="hex", shape="HEXAGON")
+    db.session.commit()
+    names = {p.name for p in build_search_query({"shape": "ROUND"}).all()}
+    assert names == {"round"}
+    names = {p.name for p in build_search_query({"shape": "OTHER"}).all()}
+    assert names == {"hex"}
+    names = {p.name for p in build_search_query({}).all()}
+    assert names == {"round", "oval", "hex"}
