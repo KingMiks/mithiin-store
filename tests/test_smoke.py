@@ -6,6 +6,7 @@ from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run
 from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
+from search import grade_range, CLARITY_ORDER, COLOR_ORDER
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -331,3 +332,21 @@ def test_fulfill_checkout_without_metadata_creates_nothing(client):
 
     assert result is None
     assert Order.query.filter_by(stripe_session_id="cs_test_nometa").count() == 0
+
+def test_grade_range():
+    case1 = grade_range(CLARITY_ORDER, "IF", "VVS2")
+    case2 = grade_range(COLOR_ORDER, "D", "D")
+    case3 = grade_range(COLOR_ORDER, "D", "K")
+
+    assert case1  == ["IF", "VVS1", "VVS2"]
+    assert case2 == ["D"]
+    assert case3 == COLOR_ORDER
+
+def test_grade_range_missing_or_junk():
+    case1 = grade_range(COLOR_ORDER)
+    case2 = grade_range(CLARITY_ORDER, worst="VVS2")
+    case3 = grade_range(CLARITY_ORDER, best="banana", worst="IF")
+
+    assert case1 == COLOR_ORDER
+    assert case2 == ["FLAWLESS", "IF", "VVS1", "VVS2"]
+    assert case3 == ["FLAWLESS", "IF"]
