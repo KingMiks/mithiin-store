@@ -6,7 +6,7 @@ from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run
 from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
-from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query
+from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query, LABS
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -385,3 +385,13 @@ def test_search_by_carat_and_price(client):
     assert search_names({"max_carat": "2"}) == {"small", "medium"}
     assert search_names({"min_price": "1000", "max_price": "2000"}) == {"medium"}
     assert search_names({"min_carat": "banana"}) == {"small", "medium", "large"}
+
+def test_search_by_grades_and_lab(client):
+    make_stone(name="flawless D", clarity="FLAWLESS", color="D", lab="IGI")
+    make_stone(name="vvs1 E", clarity="VVS1", color="E", lab="GIA")
+    make_stone(name="vs2 G", clarity="VS2", color="G", lab="IGI")
+    db.session.commit()
+    assert search_names({"clarity_worst": "VVS1"}) == {"flawless D", "vvs1 E"}
+    assert search_names({"color_best": "E", "color_worst": "G"}) == {"vvs1 E", "vs2 G"}
+    assert search_names({"lab": "GIA"}) == {"vvs1 E"}
+    assert search_names({"lab": "banana"}) == {"flawless D", "vvs1 E", "vs2 G"}
