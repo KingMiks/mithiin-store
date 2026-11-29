@@ -405,3 +405,20 @@ def test_search_sorting(client):
     assert search_order({"sort": "price_desc"}) == ["large", "medium", "small"]
     assert search_order({}) == ["small", "medium", "large"]
     assert search_order({"sort": "banana"}) == ["small", "medium", "large"] 
+
+def test_search_route_shows_active_hides_pending(client):
+    make_stone(name="Test-A", carat=2.50, status="active")
+    make_stone(name="Test-B", carat=1.0, status="pending")
+    db.session.commit()
+
+    r = client.get("/search")
+    html = r.get_data(as_text=True)
+
+    assert r.status_code == 200
+    assert "Search" in r.get_data(as_text=True)
+    assert "Test-A" in html
+    assert "Test-B" not in html
+
+def test_search_bad_page_number(client):
+    r = client.get("/search?page=banana")
+    assert r.status_code == 200

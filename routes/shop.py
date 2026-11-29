@@ -13,6 +13,7 @@ from flask import (
 from helpers import get_product, get_public_inventory
 from models import User
 from orders import fulfill_checkout
+from search import build_search_query
 
 shop = Blueprint("shop", __name__)
 
@@ -87,3 +88,11 @@ def checkout_success():
     if order is None:
         return render_template("checkout_failed.html")
     return render_template("checkout_success.html", product_name=order.product.name, price_paid=order.price_paid, user_id=email)
+
+@shop.route("/search")
+def search():
+    query = build_search_query(request.args)
+    page = request.args.get("page", 1, type=int)
+
+    results = query.paginate(page=page, per_page=24, error_out=False)
+    return render_template("search.html", results=results)

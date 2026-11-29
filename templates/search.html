@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<p>{{ results.total }} stones found</p>                 
+{% for p in results.items %}
+  <p>{{ p.name }} — {{ p.price | price }}</p>                
+{% endfor %}
+<a href="{{ url_for('shop.home')}}">Homepage</a>
+{% endblock %}
