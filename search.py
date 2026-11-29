@@ -12,6 +12,12 @@ SORTS = {
     "carat_asc": Product.carat.asc(),
     "carat_desc": Product.carat.desc(),
 }
+SORT_LABELS = {
+    "price_asc": "Price: low to high",
+    "price_desc": "Price: high to low",
+    "carat_asc": "Carat: low to high",
+    "carat_desc": "Carat: high to low"
+}
 
 def grade_range(order, best=None, worst=None):
     start = order.index(best) if best in order else 0

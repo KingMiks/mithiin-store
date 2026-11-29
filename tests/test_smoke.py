@@ -422,3 +422,15 @@ def test_search_route_shows_active_hides_pending(client):
 def test_search_bad_page_number(client):
     r = client.get("/search?page=banana")
     assert r.status_code == 200
+
+def test_search_next_link_keeps_filters(client):
+    for i in range(25):
+        make_stone(name=f"oval {i}", shape="OVAL")
+        db.session.commit()
+
+    r = client.get("/search?shape=OVAL")
+    html = r.get_data(as_text=True)
+
+    assert "Page 1 of 2" in html
+    assert "page=2" in html
+    assert "shape=OVAL" in html

@@ -1,9 +1,71 @@
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
+<form method="get" action="{{ url_for('shop.search')}}">
+  <select name="shape">
+    <option value="">Shape: any</option>
+   {% for s in shapes %}
+  <option value="{{ s }}" {% if s == request.args.get('shape') %}selected{% endif %}>{{ s }}</option>
+{% endfor %}
+<option value="OTHER" {% if "OTHER" == request.args.get('shape') %}selected{% endif %}>OTHER</option>
+  </select>
+  <select name="sort">
+  {% for code, label in sort_labels.items() %}
+    <option value="{{ code }}" {% if code == request.args.get('sort') %}selected{% endif %}>{{ label }}</option>
+  {% endfor %}
+</select>
+<input type="number" step="0.01" name="min_carat" placeholder="Min carat"
+       value="{{ request.args.get('min_carat', '') }}">
+<input type="number" step="0.01" name="max_carat" placeholder="Max carat"
+       value="{{ request.args.get('max_carat', '') }}">
+<input type="number" step="0.01" name="min_price" placeholder="Min price ($)"
+       value="{{ request.args.get('min_price', '') }}">
+<input type="number" step="0.01" name="max_price" placeholder="Max price ($)"
+       value="{{ request.args.get('max_price', '') }}">
+    <select name="clarity_worst">
+    <option value="">Worst clarity: any</option>
+      {% for cl in clarity %}
+      <option value="{{ cl }}" {% if cl == request.args.get('clarity_worst') %}selected{% endif %}>{{ cl }}</option>
+      {% endfor %}
+    </select>
+    <select name="clarity_best">
+    <option value="">Best clarity: any</option>
+      {% for cl in clarity %}
+      <option value="{{ cl }}" {% if cl == request.args.get('clarity_best') %}selected{% endif %}>{{ cl }}</option>
+      {% endfor %}
+    </select>
+    <select name="color_worst">
+    <option value="">Worst color: any</option>
+{% for c in colors %}
+  <option value="{{ c }}" {% if c == request.args.get('color_worst') %}selected{% endif %}>{{ c }}</option>
+{% endfor %}
+</select>
+<select name="color_best">
+    <option value="">Best color: any</option>
+{% for c in colors %}
+  <option value="{{ c }}" {% if c == request.args.get('color_best') %}selected{% endif %}>{{ c }}</option>
+{% endfor %}
+    </select>
+<select name="lab">
+    <option value="">Lab: any</option>
+{% for l in labs %}
+  <option value="{{ l }}" {% if l == request.args.get('lab') %}selected{% endif %}>{{ l }}</option>
+{% endfor %}
+</select>
+<button type="submit">Search</button>
+</form>
 <p>{{ results.total }} stones found</p>                 
 {% for p in results.items %}
-  <p>{{ p.name }} — {{ p.price | price }}</p>                
+  <p>{{ p.name }} — {{ p.clarity }} — {{ p.price | price }}</p>               
 {% endfor %}
+{% if results.has_prev %}
+  <a href="{{ url_for('shop.search', **dict(args, page=results.prev_num)) }}">Previous</a>
+{% endif %}
+
+Page {{results.page}} of {{results.pages}}
+
+{% if results.has_next %}
+  <a href="{{ url_for('shop.search', **dict(args, page=results.next_num)) }}">Next</a>
+{% endif %}
 <a href="{{ url_for('shop.home')}}">Homepage</a>
 {% endblock %}

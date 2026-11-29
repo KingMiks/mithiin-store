@@ -13,7 +13,7 @@ from flask import (
 from helpers import get_product, get_public_inventory
 from models import User
 from orders import fulfill_checkout
-from search import build_search_query
+from search import build_search_query, MAIN_SHAPES, SORT_LABELS, CLARITY_ORDER, COLOR_ORDER, LABS
 
 shop = Blueprint("shop", __name__)
 
@@ -95,4 +95,4 @@ def search():
     page = request.args.get("page", 1, type=int)
 
     results = query.paginate(page=page, per_page=24, error_out=False)
-    return render_template("search.html", results=results)
+    return render_template("search.html", results=results, shapes=MAIN_SHAPES, sort_labels=SORT_LABELS, clarity=CLARITY_ORDER, colors=COLOR_ORDER, labs=LABS, args=request.args.to_dict())
