@@ -15,6 +15,7 @@ from flask import (
 from extensions import limiter
 from helpers import admin_required, get_inventory, to_cents
 from models import Order, Product, db
+from search import build_admin_query, STATUSES
 
 load_dotenv()  # reads .env locally; on a real host, env vars come from that host's dashboard instead
 
@@ -36,8 +37,10 @@ def login():
 @admin.route("/admin")
 @admin_required
 def admin_dashboard():
-    inventory = get_inventory()
-    return render_template("admin/dashboard.html", inventory=inventory)
+    query = build_admin_query(request.args)
+    page = request.args.get("page", 1, type=int)
+    results = query.paginate(page=page, per_page=50, error_out=False)
+    return render_template("admin/dashboard.html", results=results, statuses=STATUSES, args=request.args.to_dict())
 
 @admin.route("/admin/add", methods = ["GET", "POST"])
 @admin_required

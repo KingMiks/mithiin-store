@@ -6,7 +6,7 @@ from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run
 from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
-from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query
+from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query, build_admin_query
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -462,3 +462,26 @@ def test_detail_page_shows_labels_and_links(client):
     html = r.get_data(as_text=True)
     assert r.status_code == 200
     assert "https://example.com/cert.pdf" not in html             # the link text, e.g. "View certificate"
+
+def test_build_admin_query(client):
+    make_stone(name="new one", status="pending", stone_no="A-1")
+    make_stone(name="new two", status="pending", stone_no="A-2")
+    make_stone(name="live", status="active", stone_no="A-3")
+    make_stone(name="gone", status="hidden", stone_no="A-4")
+    db.session.commit()
+
+    assert {p.name for p in build_admin_query({"status": "pending"}).all()} == {"new one", "new two"}   
+    assert {p.name for p in build_admin_query({"stone_no": "A-3"}).all()} == {"live"}   
+    assert {p.name for p in build_admin_query({}).all()} == {"new one", "new two", "live", "gone"}      
+
+def test_admin_dashboard_filters_by_status(client):
+    make_stone(name="new two", status="pending", stone_no="A-2")
+    make_stone(name="live", status="active", stone_no="A-3")
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.get("/admin?status=pending")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert "new two" in html
+    assert "live" not in html

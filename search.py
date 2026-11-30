@@ -18,6 +18,7 @@ SORT_LABELS = {
     "carat_asc": "Carat: low to high",
     "carat_desc": "Carat: high to low"
 }
+STATUSES = ["active", "coming_soon", "hidden", "pending"]
 
 def grade_range(order, best=None, worst=None):
     start = order.index(best) if best in order else 0
@@ -65,4 +66,15 @@ def build_search_query(args):
     query = query.order_by(sort, Product.id)
     return query
 
+def build_admin_query(args):
+    query = Product.query
 
+    status = args.get("status")
+    if status in STATUSES:
+        query = query.filter(Product.status == status)
+
+    stone_no = args.get("stone_no")
+    if stone_no:
+        query = query.filter(Product.stone_no == stone_no)
+
+    return query.order_by(Product.id)
