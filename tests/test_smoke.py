@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from helpers import format_price, to_cents, cents_to_dollars, build_order
+from helpers import format_price, to_cents, cents_to_dollars, build_order, grade_label
 from models import db, Order, Product, User
 from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run_sync, apply_markup
 from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
-from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query, LABS
+from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -434,3 +434,31 @@ def test_search_next_link_keeps_filters(client):
     assert "Page 1 of 2" in html
     assert "page=2" in html
     assert "shape=OVAL" in html
+
+def test_grade_label():
+    ex = grade_label("EX")
+    x = grade_label("8X")
+    pr = grade_label("PR")
+    blank = grade_label(None)
+
+    assert ex == "Excellent"
+    assert x == "8X (top grade)"
+    assert pr == "PR"
+    assert blank == "—"
+
+def test_detail_page_shows_labels_and_links(client):
+    with_cert = make_stone(name="certified", cut="EX", certificate_url="https://example.com/cert.pdf")
+    no_cert = make_stone(name="plain")
+    db.session.commit()
+
+    r = client.get(f"/product/{with_cert.id}")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert "Excellent" in html                 # the label for EX
+    assert with_cert.certificate_url in html                 # the certificate URL
+    
+
+    r = client.get(f"/product/{no_cert.id}")
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert "https://example.com/cert.pdf" not in html             # the link text, e.g. "View certificate"

@@ -16,7 +16,7 @@ from flask_wtf import CSRFProtect
 
 from extensions import limiter
 from gemstore import fetch_feed, run_sync
-from helpers import cents_to_dollars, format_price
+from helpers import cents_to_dollars, format_price, grade_label
 from models import db
 from routes.account import account
 from routes.admin import admin
@@ -33,6 +33,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 app.jinja_env.filters["price"] = format_price
 app.jinja_env.filters["dollars"] = cents_to_dollars
+app.jinja_env.filters["grade"] = grade_label
 csrf = CSRFProtect(app)
 csrf.exempt(webhooks)
 app.register_blueprint(account)
