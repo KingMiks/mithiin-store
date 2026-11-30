@@ -1,4 +1,4 @@
-from models import Product
+from models import Product, STATUSES
 from helpers import to_number
 
 
@@ -18,7 +18,6 @@ SORT_LABELS = {
     "carat_asc": "Carat: low to high",
     "carat_desc": "Carat: high to low"
 }
-STATUSES = ["active", "coming_soon", "hidden", "pending"]
 
 def grade_range(order, best=None, worst=None):
     start = order.index(best) if best in order else 0

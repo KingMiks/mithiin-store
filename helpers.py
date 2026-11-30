@@ -7,9 +7,8 @@ from flask import (
     url_for,
 )
 
-from models import Product, db, Order
+from models import Product, db, Order, STATUSES
 from datetime import datetime
-import stripe
 
 GRADE_LABELS = {
     "ID": "Ideal",
@@ -77,3 +76,10 @@ def build_order(product, stripe_session_id, user_id):
 
 def grade_label(code):
     return GRADE_LABELS.get(code, code)
+
+def set_status(product_ids, status):
+    if status not in STATUSES:
+        return 0
+    rows = Product.query.filter(Product.id.in_(product_ids)).update({"status" : status})
+    db.session.commit()
+    return rows

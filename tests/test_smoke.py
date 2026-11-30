@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from helpers import format_price, to_cents, cents_to_dollars, build_order, grade_label
+from helpers import format_price, to_cents, cents_to_dollars, build_order, grade_label, set_status
 from models import db, Order, Product, User
 from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run_sync, apply_markup
 from decimal import Decimal
@@ -485,3 +485,31 @@ def test_admin_dashboard_filters_by_status(client):
     assert r.status_code == 200
     assert "new two" in html
     assert "live" not in html
+
+def test_set_status(client):
+    a = make_stone(name="new two", status="pending", stone_no="A-2")
+    b = make_stone(name="new three", status="pending", stone_no="A-3")
+    c = make_stone(name="new four", status="pending", stone_no="A-4")
+    db.session.commit()
+
+    changed = set_status([a.id, b.id], "active")
+    unchanged = set_status([c.id], "actve")
+
+    assert changed == 2
+    assert unchanged == 0
+    assert a.status == "active"
+    assert b.status == "active"
+    assert c.status == "pending"
+
+def test_admin_bulk_status(client):
+    a = make_stone(name="new two", status="pending", stone_no="A-2")
+    b = make_stone(name="new three", status="pending", stone_no="A-3")
+    c = make_stone(name="new four", status="pending", stone_no="A-4")
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.post("/admin/bulk-status", data={"product_ids": [a.id, b.id], "status": "active"})
+    assert r.status_code == 302
+    assert a.status == "active"
+    assert b.status == "active"
+    assert c.status == "pending"

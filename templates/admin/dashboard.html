@@ -21,16 +21,26 @@
 </form>
 <p> {{results.total }} products</p>
 <a href="{{ url_for('admin.admin_add')}}">Add item</a>
+<form id="bulk-form" method="post" action="{{ url_for('admin.admin_bulk_status')}}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <select name="status">
+    {% for st in statuses %}
+  <option value="{{ st }}">{{ st }}</option>
+{% endfor %}
+  </select>
+  <button type="submit">Apply to selected</button>
+</form>
 <table>
   <thead>
     <tr>
-      <th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
+      <th></th><th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
       <th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
     </tr>
   </thead>
   <tbody>
     {% for item in results.items %}
       <tr>
+        <td><input type="checkbox" name="product_ids" value="{{item.id}}" form="bulk-form"></td>
         <td>{{ item.name }}</td>
         <td>{{ item.stone_no or "—"}}</td>
         <td>{{ item.shape }}</td>

@@ -2,6 +2,8 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+STATUSES = ["active", "coming_soon", "hidden", "pending"]
+
 
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)

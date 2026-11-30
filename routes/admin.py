@@ -13,7 +13,7 @@ from flask import (
 )
 
 from extensions import limiter
-from helpers import admin_required, get_inventory, to_cents
+from helpers import admin_required, to_cents, set_status
 from models import Order, Product, db
 from search import build_admin_query, STATUSES
 
@@ -95,3 +95,12 @@ def admin_delete(product_id):
 def admin_orders():
     orders = Order.query.order_by(Order.time.desc()).all()
     return render_template("admin/orders.html", orders=orders)
+
+@admin.route("/admin/bulk-status", methods=["POST"])
+@admin_required
+def admin_bulk_status():
+    ids = request.form.getlist("product_ids", type=int)
+    status = request.form.get("status")
+    count = set_status(ids, status)
+    flash(f"Set {count} stones to {status}.")
+    return redirect(url_for("admin.admin_dashboard"))
