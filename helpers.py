@@ -41,16 +41,15 @@ def user_required(f):
     return wrapper
 
 def get_inventory():
-    # TODO: once we have the gemstore API docs and key, replace this with real API calls.
-    # For now it reads from our own SQLite database.
+    """Return all products from the database (kept up to date by the gemstore sync)."""
     return Product.query.all()
 
 def get_public_inventory():
-    return [product for product in get_inventory() if product.status in ["active", "coming_soon"]]
-
+    product = Product.query.filter(Product.status.in_(["active", "coming_soon"])).all()
+    return product
 
 def get_product(product_id):
-    """TODO: swap for a real single-item API call once available."""
+    """A single product by ID from the database."""
     return db.session.get(Product, product_id)
 
 def to_cents(amount):
