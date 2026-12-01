@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 
 from helpers import build_order
 from models import Order, Product, db
+from emails import send_email, receipt_body
 
 
 def fulfill_checkout(stripe_session):
@@ -43,4 +44,8 @@ def fulfill_checkout(stripe_session):
     except IntegrityError:
         db.session.rollback()
         return Order.query.filter_by(stripe_session_id=stripe_session.id).first()
+    # 5. Send the receipt.
+    details = getattr(stripe_session, "customer_details", None)
+    if details and details.email:
+        send_email(details.email, "Your Mithiin order", receipt_body(new_order))
     return new_order

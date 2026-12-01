@@ -7,6 +7,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 from orders import fulfill_checkout
 from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query, build_admin_query
+from emails import receipt_body
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -528,3 +529,28 @@ def test_admin_sync_uses_feed(client, monkeypatch):
     stone = Product.query.filter_by(stone_no=SAMPLE_STONE["Stone_NO"]).first()
     assert stone is not None
     assert stone.status == "pending"
+
+def test_receipt_body(client):
+    stone = make_stone(name="test diamond", price=12444)
+    db.session.commit()
+    order = build_order(stone, "test_1", None)
+    db.session.add(order)
+    db.session.commit()
+    body = receipt_body(order)
+    assert "test diamond" in body
+    assert "124.44" in body
+    assert f"Order number: {order.id}" in body
+
+def test_fulfill_sends_one_receipt(client, monkeypatch):
+    sent = []
+    def send_email(to, subject,body):
+        sent.append(to)
+    stone = Product(name="in feed", shape="round", carat=1.0, price=20000,
+                                              stock=1, image="", status="pending", stone_no="NEW1", supplier_price=10000)
+    db.session.add(stone)
+    db.session.commit()
+    fake = SimpleNamespace(id="cs_test_1", payment_status="paid", metadata={"product_id": str(stone.id), "user_id": ""}, customer_details=SimpleNamespace(email="buyer@example.com"))
+    monkeypatch.setattr("orders.send_email", send_email)
+    first = fulfill_checkout(fake)
+    second = fulfill_checkout(fake)
+    assert sent == ["buyer@example.com"]
