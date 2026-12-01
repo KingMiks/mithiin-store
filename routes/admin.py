@@ -1,4 +1,5 @@
 import os
+import requests
 
 from dotenv import load_dotenv
 from flask import (
@@ -16,6 +17,7 @@ from extensions import limiter
 from helpers import admin_required, to_cents, set_status
 from models import Order, Product, db
 from search import build_admin_query, STATUSES
+from gemstore import fetch_feed, run_sync
 
 load_dotenv()  # reads .env locally; on a real host, env vars come from that host's dashboard instead
 
@@ -104,3 +106,21 @@ def admin_bulk_status():
     count = set_status(ids, status)
     flash(f"Set {count} stones to {status}.")
     return redirect(url_for("admin.admin_dashboard"))
+
+@admin.route("/admin/sync", methods=["POST"])
+@admin_required
+def admin_sync():
+    try:
+        feed = fetch_feed()
+    except requests.RequestException as e:
+        flash(f"Fetch failed: {type(e).__name__}")
+        return redirect(url_for("admin.admin_dashboard"))
+    result = run_sync(feed)
+    if "error" in result:
+        flash("Sync skipped: the gemstore sent a bad response. Nothing changed.")
+        return redirect(url_for("admin.admin_dashboard"))
+    else:
+        flash(f"Upserted: {result["upserted"]}, skipped:{result["skipped"]}, hidden:{result["hidden"]}")
+        if result["hide_skipped"]:
+            flash("Warning: the feed looked incomplete, so no stones were hidden.")
+        return redirect(url_for("admin.admin_dashboard"))

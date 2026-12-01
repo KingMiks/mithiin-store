@@ -513,3 +513,18 @@ def test_admin_bulk_status(client):
     assert a.status == "active"
     assert b.status == "active"
     assert c.status == "pending"
+
+def test_admin_sync_uses_feed(client, monkeypatch):
+    def fake_feed():
+        return {"ApiStatus": "Success", "StoneList": [SAMPLE_STONE]}
+
+    monkeypatch.setattr("routes.admin.fetch_feed", fake_feed)
+
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+
+    r = client.post("/admin/sync")
+    assert r.status_code == 302
+    stone = Product.query.filter_by(stone_no=SAMPLE_STONE["Stone_NO"]).first()
+    assert stone is not None
+    assert stone.status == "pending"

@@ -21,6 +21,10 @@
 </form>
 <p> {{results.total }} products</p>
 <a href="{{ url_for('admin.admin_add')}}">Add item</a>
+<form method="post" action="{{ url_for('admin.admin_sync')}}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Sync now</button>
+</form>
 <form id="bulk-form" method="post" action="{{ url_for('admin.admin_bulk_status')}}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <select name="status">
