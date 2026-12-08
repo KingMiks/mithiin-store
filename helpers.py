@@ -1,14 +1,11 @@
+from datetime import datetime
 from decimal import Decimal
 from functools import wraps
 
-from flask import (
-    redirect,
-    session,
-    url_for,
-)
+from flask import current_app, redirect, session, url_for
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from models import Product, db, Order, STATUSES
-from datetime import datetime
+from models import db, Order, Product, STATUSES
 
 GRADE_LABELS = {
     "ID": "Ideal",
@@ -83,3 +80,16 @@ def set_status(product_ids, status):
     rows = Product.query.filter(Product.id.in_(product_ids)).update({"status" : status})
     db.session.commit()
     return rows
+
+def make_reset_token(user_id):
+    """Return a signed token that identifies this user for a password reset."""
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="password-reset")
+    return s.dumps(user_id)
+
+def verify_reset_token(token, max_age=3600):
+    """Return the user ID if the token is genuine and under max_age seconds old, otherwise None."""
+    s = URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="password-reset")
+    try:
+        return s.loads(token, max_age=max_age)
+    except BadSignature:
+        return None

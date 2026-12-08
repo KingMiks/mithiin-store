@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from helpers import format_price, to_cents, cents_to_dollars, build_order, grade_label, set_status
+from helpers import format_price, to_cents, cents_to_dollars, build_order, grade_label, set_status, make_reset_token, verify_reset_token
 from models import db, Order, Product, User
 from gemstore import stone_from_api, stone_name, upsert_stone, hide_missing, run_sync, apply_markup
 from decimal import Decimal
@@ -554,3 +554,15 @@ def test_fulfill_sends_one_receipt(client, monkeypatch):
     first = fulfill_checkout(fake)
     second = fulfill_checkout(fake)
     assert sent == ["buyer@example.com"]
+
+def test_reset_token(client):
+    token = make_reset_token(7)
+    verify = verify_reset_token(token)
+    fake_token = token + "x"
+    verify_fake = verify_reset_token(fake_token)
+    verify_expired = verify_reset_token(token, max_age=-1)
+
+    assert verify == 7
+    assert verify_fake is None
+    assert verify_expired is None
+
