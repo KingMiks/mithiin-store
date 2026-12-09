@@ -6,6 +6,8 @@ Stripe Connect payouts to the gemstore are not wired in yet.
 """
 
 import os
+import logging
+from logging.handlers import RotatingFileHandler
 
 import requests
 import stripe
@@ -25,12 +27,19 @@ from routes.webhooks import webhooks
 
 load_dotenv()  # reads .env locally; on a real host, env vars come from that host's dashboard instead
 app = Flask(__name__)
+if os.getenv("LOG_TO_FILE", "true").lower() == "true":
+    os.makedirs("logs", exist_ok=True)
+    file_handler = RotatingFileHandler("logs/mithiin.log", maxBytes=1_000_000, backupCount=5)
+    file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    file_handler.setLevel(logging.INFO)
+    app.logger.addHandler(file_handler)
+app.logger.setLevel(logging.INFO)
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
 secret_key = os.getenv("SECRET_KEY")
 if not secret_key:
     raise RuntimeError("SECRET_KEY is not set. Add it to .env (never commit the real value).")
 app.config["SECRET_KEY"] = secret_key
-app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///inventory.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL") or "sqlite:///inventory.db"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("COOKIE_SECURE", "false").lower() == "true"
