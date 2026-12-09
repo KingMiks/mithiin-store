@@ -26,7 +26,10 @@ from routes.webhooks import webhooks
 load_dotenv()  # reads .env locally; on a real host, env vars come from that host's dashboard instead
 app = Flask(__name__)
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "")
+secret_key = os.getenv("SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("SECRET_KEY is not set. Add it to .env (never commit the real value).")
+app.config["SECRET_KEY"] = secret_key
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///inventory.db")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
