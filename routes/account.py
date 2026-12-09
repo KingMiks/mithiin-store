@@ -11,8 +11,9 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from extensions import limiter
-from helpers import user_required
+from helpers import user_required, make_reset_token, verify_reset_token
 from models import Order, User, db
+from emails import send_email
 
 account = Blueprint("account", __name__)
 
@@ -90,4 +91,45 @@ def account_home():
             orders = Order.query.filter_by(user_id=user_id).order_by(Order.time.desc()).limit(3).all()
             return render_template("user/account.html", orders=orders, user=user)
 
+@account.route("/forgot-password", methods=["GET", "POST"])
+@limiter.limit("3 per hour", methods=["POST"])
+def forgot_password():
+    if request.method == "GET":
+        return render_template("user/forgot_password.html")
     
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        user = User.query.filter_by(email=email).first()
+        if user is not None:
+            token = make_reset_token(user.id)
+            send_email(user.email, "Reset Password", f"Click the link below to set a new password. It expires in one hour.\n\n{url_for("account.reset_password", token=token, _external=True)}")
+        flash("If that email has an account we have sent a link to it.")
+        return redirect(url_for('account.user_login'))
+
+@account.route("/reset/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    user_id = verify_reset_token(token=token, max_age=3600)
+    if user_id is None:
+        flash("This reset link is invalid or has expired.")
+        return redirect(url_for('account.forgot_password'))
+    else:
+        user = db.session.get(User, user_id)
+        if user is None:
+            flash("The reset link is invalid or has expired.")
+            return redirect(url_for('account.forgot_password'))
+    if request.method == "GET":
+        return render_template("user/reset_password.html", token=token)
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.")
+            return redirect(url_for('account.reset_password', token=token))
+        confirm = request.form.get("confirm", "")
+        if password != confirm:
+            flash("Passwords don't match.")
+            return redirect(url_for('account.reset_password', token=token))
+        user.password_hash = generate_password_hash(password)
+        db.session.commit()
+        flash("Your password has been updated. Please log in with the new password.")
+        return redirect(url_for('account.user_login'))
+        

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from orders import fulfill_checkout
 from search import grade_range, CLARITY_ORDER, COLOR_ORDER, build_search_query, build_admin_query
 from emails import receipt_body
+from werkzeug.security import check_password_hash, generate_password_hash
 
 SAMPLE_STONE = {'Stone_NO': 'P86I-22', 
            'Shape': 'PEAR', 
@@ -566,3 +567,26 @@ def test_reset_token(client):
     assert verify_fake is None
     assert verify_expired is None
 
+def test_forgot_password_sends_only_for_real_accounts(client, monkeypatch):
+    sent = []
+    def send_email(to, subject,body):
+        sent.append(to)
+    user = User(email="real@example.com", password_hash = generate_password_hash("oldpassword1"))
+    db.session.add(user)
+    db.session.commit()
+    monkeypatch.setattr("routes.account.send_email", send_email)
+    r = client.post("/forgot-password", data={"email": "real@example.com"})
+    f = client.post("/forgot-password", data={"email": "nobody@example.com"})
+
+    assert sent == ["real@example.com"]
+
+def test_reset_password_changes_password(client):
+    user = User(email="real@example.com", password_hash = generate_password_hash("oldpassword1"))
+    db.session.add(user)
+    db.session.commit()
+    token = make_reset_token(user.id)
+    r = client.post(f"/reset/{token}", data={"password": "newpassword1", "confirm": "newpassword1"})
+
+    assert r.status_code == 302
+    db.session.refresh(user)
+    assert check_password_hash(user.password_hash, "newpassword1")
