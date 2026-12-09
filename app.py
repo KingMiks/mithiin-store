@@ -53,6 +53,7 @@ app.register_blueprint(admin)
 app.register_blueprint(shop)
 app.register_blueprint(webhooks)
 db.init_app(app)
+app.config["RATELIMIT_STORAGE_URI"] = os.getenv("RATELIMIT_STORAGE_URI") or "memory://"
 limiter.init_app(app)
 Migrate(app, db, render_as_batch=True)
 
