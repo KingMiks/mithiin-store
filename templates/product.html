@@ -1,5 +1,8 @@
-{% extends "base.html" %} {% block title %}{{ product.name }} | Mithiin{%
-  endblock %} {% block content %}
+{% extends "base.html" %}
+{% block title %}
+  {{ product.name }} | Mithiin
+{% endblock %}
+{% block content %}
   <section class="product-detail">
     <div class="image-wrap">
       <img src="{{ product.image }}" alt="{{ product.name }}" />

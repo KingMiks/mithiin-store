@@ -11,7 +11,7 @@ from flask import (
 )
 
 from helpers import get_product, get_public_inventory
-from models import User
+from models import User, db
 from orders import fulfill_checkout
 from search import build_search_query, MAIN_SHAPES, SORT_LABELS, CLARITY_ORDER, COLOR_ORDER, LABS
 
@@ -43,7 +43,7 @@ def checkout(product_id):
     customer_email = None
     user_id = session.get("user_id")
     if user_id is not None:
-        user = User.query.filter_by(id=user_id).first()
+        user = db.session.get(User, user_id)
         if user is not None:
             customer_email = user.email
     try:
@@ -75,7 +75,7 @@ def checkout_success():
     email = None
     user_id = session.get("user_id")
     if user_id is not None:
-        user = User.query.filter_by(id=user_id).first()
+        user = db.session.get(User, user_id)
         if user is not None:
             email = user.email
     try:
@@ -87,7 +87,7 @@ def checkout_success():
     order = fulfill_checkout(stripe_session)
     if order is None:
         return render_template("checkout_failed.html")
-    return render_template("checkout_success.html", product_name=order.product.name, price_paid=order.price_paid, user_id=email)
+    return render_template("checkout_success.html", product_name=order.product.name, price_paid=order.price_paid, email=email)
 
 @shop.route("/search")
 def search():
