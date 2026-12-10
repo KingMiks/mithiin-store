@@ -12,14 +12,14 @@ from logging.handlers import RotatingFileHandler
 import requests
 import stripe
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, render_template, session
 from flask_migrate import Migrate
 from flask_wtf import CSRFProtect
 
 from extensions import limiter
 from gemstore import fetch_feed, run_sync
 from helpers import cents_to_dollars, format_price, grade_label
-from models import db
+from models import db, User
 from routes.account import account
 from routes.admin import admin
 from routes.shop import shop
@@ -79,6 +79,12 @@ def sync_stones():
         return
     result = run_sync(feed)
     print(result)
+
+@app.context_processor
+def inject_user():
+    user_id = session.get("user_id")
+    user = db.session.get(User, user_id) if user_id else None
+    return {"current_user": user}
 
 
 if __name__ == "__main__":

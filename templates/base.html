@@ -12,7 +12,8 @@
       <a href="{{ url_for('shop.home') }}" class="brand">MITHIIN</a>
       <nav>
         <a href="{{ url_for('shop.search') }}">Search</a>
-        {% if session.get("user_id") %}
+        {% if current_user %}
+        <span class="signed-in">Signed in as {{ current_user.email }}</span>
         <a href="{{ url_for('account.orders')  }}">My Orders</a>
         <a href="{{ url_for('account.account_home') }}">My Account</a>
         <a href="{{ url_for('account.user_logout') }}">Logout</a>

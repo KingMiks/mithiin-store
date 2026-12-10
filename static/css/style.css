@@ -33,6 +33,12 @@ a:hover {text-decoration: underline;}
 .site-header nav {
   display: flex;
   gap: 24px;
+  align-items: center;
+}
+
+.signed-in {
+  color: var(--color-text);
+  font-size: 0.85rem;
 }
 
 .brand {
