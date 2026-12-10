@@ -1,20 +1,36 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-body {
-  font-family: "Helvetica Neue", Arial, sans-serif;
-  background: gray;
-  color: #f5f5f5;
+:root{
+  --color-bg: #0e1014;
+  --color-surface: #171a20;
+  --color-border: #2a2f38;
+  --color-text: #f2f3f5;
+  --color-text-muted: #9aa1ad;
+  --color-accent: #9cc4e4;
+  --color-price: #d6b98c;
+  --color-sold-out: #e0a3a8;
+  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
 }
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+a {text-decoration: none; color: var(--color-accent);}
+
+a:hover {text-decoration: underline;}
 
 .site-header {
   padding: 24px;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .brand {
   font-size: 1.5rem;
   letter-spacing: 0.2em;
-  color: #fff;
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -31,8 +47,8 @@ main {
 
 .card {
   display: block;
-  background: #141414;
-  border: 1px solid #222;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 16px;
   text-decoration: none;
@@ -40,19 +56,19 @@ main {
   transition: border-color 0.15s ease;
 }
 
-.card:hover { border-color: #555; }
+.card:hover { border-color: var(--color-accent); text-decoration: none; }
 
 .card img { width: 100%; border-radius: 4px; margin-bottom: 12px; }
 
 .image-wrap {position: relative}
 
-.price { font-weight: 600; margin-top: 4px; }
+.price { font-weight: 700; margin-top: 4px; color: var(--color-price); }
 
-.stock { font-size: 0.85rem; opacity: 0.7; }
+.stock { font-size: 0.85rem; color: var(--color-text-muted); }
 
-.stock.sold-out { color: #d66; opacity: 1; }
+.stock.sold-out { color: var(--color-sold-out); }
 
-.sold-out-badge {position: absolute; transform: translate(-50%, -50%); top: 50%; left: 50%; color: #d66; opacity: 1; font-weight: bold; font-size: 2rem;}
+.sold-out-badge {position: absolute; transform: translate(-50%, -50%); top: 50%; left: 50%; color: var(--color-sold-out); font-weight: bold; font-size: 2rem;}
 
 .product-detail {
   display: flex;
@@ -62,17 +78,22 @@ main {
 
 .product-detail img { max-width: 400px; border-radius: 8px; }
 
-.product-info h1 { margin-bottom: 12px; font-weight: 300; letter-spacing: 0.05em; }
+.product-info h1 { margin-bottom: 12px; font-weight: 400; letter-spacing: 0.05em; }
 
 .buy-button {
   display: inline-block;
   margin-top: 16px;
   padding: 12px 24px;
-  background: #fff;
-  color: #000;
+  background: var(--color-accent);
+  color: var(--color-bg);
   text-decoration: none;
   border-radius: 4px;
-  font-weight: 600;
+  font-weight: 700;
+  transition: filter 0.15s ease;
+}
+
+.buy-button:hover {
+  text-decoration: none; filter:brightness(1.1);
 }
 
 .checkout-stub {
@@ -86,9 +107,9 @@ main {
 
 .site-footer {
   padding: 24px;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--color-border);
   font-size: 0.8rem;
-  opacity: 0.6;
+  color: var(--color-text-muted);
 }
 
 .site-footer a { color: inherit; }
