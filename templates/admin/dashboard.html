@@ -34,7 +34,7 @@
   </select>
   <button type="submit">Apply to selected</button>
 </form>
-<table>
+<table class="admin-table">
   <thead>
     <tr>
       <th></th><th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
@@ -51,13 +51,15 @@
         <td>{{ item.carat }}</td>
         <td>{{ item.price| price}}</td> 
         <td>{{ item.stock }}</td>          
-        <td>{{ item.status }}</td>
+        <td><span class="status status-{{ item.status}}">{{ item.status.replace('_', ' ') }}</span></td>
         <td>
+        <div class="row-actions">
         <a href="{{ url_for('admin.admin_edit', product_id=item.id) }}">Edit</a>
 <form method="post" action="{{ url_for('admin.admin_delete', product_id=item.id) }}" onsubmit="return confirm('Delete {{item.name}}?');">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <button type="submit">Delete</button>
 </form>
+</div>
         </td>
       </tr>
     {% endfor %}

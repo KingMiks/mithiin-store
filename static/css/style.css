@@ -9,6 +9,8 @@
   --color-accent: #9cc4e4;
   --color-price: #d6b98c;
   --color-sold-out: #e0a3a8;
+  --color-success: #8fd1a9;
+  --color-warning: #e8c07a;
   --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -70,6 +72,31 @@ main {
   transition: border-color 0.15s ease;
 }
 
+.status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-active {
+  color: var(--color-success);
+}
+
+.status-pending {
+  color: var(--color-warning);
+}
+
+.status-coming_soon {
+  color: var(--color-accent);
+}
+
+.status-hidden {
+  color: var(--color-text-muted);
+}
+
 .card:hover { border-color: var(--color-accent); text-decoration: none; }
 
 .card img { width: 100%; border-radius: 4px; margin-bottom: 12px; }
@@ -127,6 +154,35 @@ main {
 
 .buy-button:hover {
   text-decoration: none; filter:brightness(1.1);
+}
+
+.admin-table{
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th, .admin-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-table th {
+  color: var(--color-text);
+  font-size: 0.8rem;
+  position: sticky;
+  top: 0;
+  background: var(--color-bg)
+}
+
+.admin-table tbody tr:hover{
+  background: var(--color-surface);
+}
+
+.row-actions{
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .checkout-stub {
