@@ -1,92 +1,115 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for message in messages %}
-      <p>{{ message }}</p>
-    {% endfor %}
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <p>{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  <div class="admin-toolbar">
+    <div class="toolbar-group">
+      <p>{{ results.total }} products</p>
+      <form method="get" action="{{ url_for('admin.admin_dashboard') }}">
+        <select name="status">
+          <option value="">Status: any</option>
+          {% for s in statuses %}
+            <option value="{{ s }}"
+                    {% if s == request.args.get('status') %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <input type="text"
+               name="stone_no"
+               placeholder="Stone number"
+               value="{{ request.args.get('stone_no', '') }}">
+        <button type="submit">Filter</button>
+      </form>
+    </div>
+    <div class="toolbar-group">
+      <a href="{{ url_for('admin.admin_add') }}">Add item</a>
+      <form method="post" action="{{ url_for('admin.admin_sync') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sync now</button>
+      </form>
+    </div>
+  </div>
+  <form id="bulk-form"
+        method="post"
+        action="{{ url_for('admin.admin_bulk_status') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="status">
+      {% for st in statuses %}
+        <option value="{{ st }}">{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Apply to selected</button>
+  </form>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Stone no.</th>
+          <th>Shape</th>
+          <th>Carat</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in results.items %}
+          <tr>
+            <td>
+              <input type="checkbox"
+                     name="product_ids"
+                     value="{{ item.id }}"
+                     form="bulk-form">
+            </td>
+            <td>
+              {% if item.image %}
+                <img src="{{ item.image }}"
+                     alt=""
+                     class="thumb"
+                     loading="lazy"
+                     width="48"
+                     height="48">
+              {% else %}
+                <div class="thumb thumb-empty"></div>
+              {% endif %}
+            </td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.stone_no or "—" }}</td>
+            <td>{{ item.shape }}</td>
+            <td>{{ item.carat }}</td>
+            <td>{{ item.price| price }}</td>
+            <td>{{ item.stock }}</td>
+            <td><span class="status status-{{ item.status }}">{{ item.status.replace('_', ' ') }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('admin.admin_edit', product_id=item.id) }}">Edit</a>
+                <form method="post"
+                      action="{{ url_for('admin.admin_delete', product_id=item.id) }}"
+                      onsubmit="return confirm('Delete {{ item.name }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if results.has_prev %}
+    <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.prev_num)) }}">Previous</a>
   {% endif %}
-{% endwith %}
-<div class="admin-toolbar">
-  <div class="toolbar-group">
-    <p> {{results.total }} products</p>
-<form method="get" action="{{ url_for('admin.admin_dashboard')}}">
-  <select name="status">
-    <option value="">Status: any</option>
-    {% for s in statuses %}
-  <option value="{{ s }}" {% if s == request.args.get('status') %}selected{% endif %}>{{ s }}</option>
-{% endfor %}
-  </select>
-  <input type="text" name="stone_no" placeholder="Stone number"
-       value="{{ request.args.get('stone_no', '') }}">
-  <button type="submit">Filter</button>
-</form>
-  </div>
-  <div class="toolbar-group">
-<a href="{{ url_for('admin.admin_add')}}">Add item</a>
-<form method="post" action="{{ url_for('admin.admin_sync')}}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit">Sync now</button>
-</form>
-  </div>
-</div>
-<form id="bulk-form" method="post" action="{{ url_for('admin.admin_bulk_status')}}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <select name="status">
-    {% for st in statuses %}
-  <option value="{{ st }}">{{ st }}</option>
-{% endfor %}
-  </select>
-  <button type="submit">Apply to selected</button>
-</form>
-<div class="table-wrap">
-<table class="admin-table">
-  <thead>
-    <tr>
-      <th></th><th>Image</th><th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
-      <th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in results.items %}
-      <tr>
-        <td><input type="checkbox" name="product_ids" value="{{item.id}}" form="bulk-form"></td>
-        <td>
-            {% if item.image %}
-              <img src="{{ item.image }}" alt="" class="thumb" loading="lazy" width="48" height="48">
-            {% else %}
-              <div class="thumb thumb-empty"></div>
-            {% endif %}
-          </td>
-        <td>{{ item.name }}</td>
-        <td>{{ item.stone_no or "—"}}</td>
-        <td>{{ item.shape }}</td>
-        <td>{{ item.carat }}</td>
-        <td>{{ item.price| price}}</td> 
-        <td>{{ item.stock }}</td>          
-        <td><span class="status status-{{ item.status}}">{{ item.status.replace('_', ' ') }}</span></td>
-        <td>
-        <div class="row-actions">
-        <a href="{{ url_for('admin.admin_edit', product_id=item.id) }}">Edit</a>
-<form method="post" action="{{ url_for('admin.admin_delete', product_id=item.id) }}" onsubmit="return confirm('Delete {{item.name}}?');">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit">Delete</button>
-</form>
-</div>
-        </td>
-      </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-{% if results.has_prev %}
-  <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.prev_num)) }}">Previous</a>
-{% endif %}
-
-Page {{results.page}} of {{results.pages}}
-
-{% if results.has_next %}
-  <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.next_num)) }}">Next</a>
-{% endif %}
+  Page {{ results.page }} of {{ results.pages }}
+  {% if results.has_next %}
+    <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.next_num)) }}">Next</a>
+  {% endif %}
 {% endblock %}

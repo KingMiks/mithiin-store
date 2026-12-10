@@ -1,41 +1,41 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Mithiin{% endblock %}</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" />
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
     {% if session.get("is_admin", False) %}
-    <div class="admin-bar">
-    <span class="admin-label">ADMIN</span>
-    <a href="{{ url_for('admin.admin_dashboard')  }}">Dashboard</a>
-  <a href="{{ url_for('admin.admin_orders')}}">Orders</a>
-  <a href="{{ url_for('admin.admin_logout')}}">Logout</a>
-  </div>
-  {% endif %}
+      <div class="admin-bar">
+        <span class="admin-label">ADMIN</span>
+        <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin.admin_orders') }}">Orders</a>
+        <a href="{{ url_for('admin.admin_logout') }}">Logout</a>
+      </div>
+    {% endif %}
     <header class="site-header">
       <a href="{{ url_for('shop.home') }}" class="brand">MITHIIN</a>
       <nav>
         <a href="{{ url_for('shop.search') }}">Search</a>
         {% if current_user %}
-        <span class="signed-in">Signed in as {{ current_user.email }}</span>
-        <a href="{{ url_for('account.orders')  }}">My Orders</a>
-        <a href="{{ url_for('account.account_home') }}">My Account</a>
-        <a href="{{ url_for('account.user_logout') }}">Logout</a>
+          <span class="signed-in">Signed in as {{ current_user.email }}</span>
+          <a href="{{ url_for('account.orders') }}">My Orders</a>
+          <a href="{{ url_for('account.account_home') }}">My Account</a>
+          <a href="{{ url_for('account.user_logout') }}">Logout</a>
         {% else %}
-        <a href="{{ url_for('account.user_login') }}">Login</a>
-        <a href="{{ url_for('account.register') }}">Register</a>
+          <a href="{{ url_for('account.user_login') }}">Login</a>
+          <a href="{{ url_for('account.register') }}">Register</a>
         {% endif %}
       </nav>
     </header>
-
     <main>
       {% block content %}{% endblock %}
     </main>
-
     <footer class="site-footer">
       <p>For partner and supplier inquiries, contact <a href="mailto:info@mithiinko.com">info@mithiinko.com</a></p>
     </footer>

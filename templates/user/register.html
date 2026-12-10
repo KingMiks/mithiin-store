@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Register Your Account{% endblock %}
-
 {% block content %}
-{% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for message in messages %}
-      <p>{{ message }}</p>
-    {% endfor %}
-  {% endif %}
-{% endwith %}
-<form method="post" class="account">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <p>{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  <form method="post" class="account">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="email">Enter email:</label>
     <input name="email" id="email" type="email">
     <label for="password">Enter password:</label>
-    <input name="password" id="password" type="password" placeholder="At least 8 characters">
+    <input name="password"
+           id="password"
+           type="password"
+           placeholder="At least 8 characters">
     <button type="submit">Register</button>
-</form>
-<p>Return to <a href="{{ url_for('shop.home')}}">Homepage</a></p>
+  </form>
+  <p>Return to <a href="{{ url_for('shop.home') }}">Homepage</a></p>
 {% endblock %}

@@ -1,32 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Mithiin | Shop{% endblock %}
-
 {% block content %}
-<section class="grid">
-  {% for item in inventory %}
-    {% if item.status == "coming_soon" %}
-    <a class="card" href="{{ url_for('shop.product_detail', product_id=item.id) }}">
-      <img src="{{ item.image }}" alt="{{ item.name }}" />
-      <h2>{{ item.name }}</h2>
-      <p class="coming-soon">Coming Soon</p>
-    </a>
-      {% elif item.status == "active"%}
-      <a class="card" href="{{ url_for('shop.product_detail', product_id=item.id) }}">
-      <div class="image-wrap">
-      <img src="{{ item.image }}" alt="{{ item.name }}" />
-      {% if item.stock == 0 %}
-      <span class="sold-out-badge">SOLD OUT</span>
+  <section class="grid">
+    {% for item in inventory %}
+      {% if item.status == "coming_soon" %}
+        <a class="card"
+           href="{{ url_for('shop.product_detail', product_id=item.id) }}">
+          <img src="{{ item.image }}" alt="{{ item.name }}" />
+          <h2>{{ item.name }}</h2>
+          <p class="coming-soon">Coming Soon</p>
+        </a>
+      {% elif item.status == "active" %}
+        <a class="card"
+           href="{{ url_for('shop.product_detail', product_id=item.id) }}">
+          <div class="image-wrap">
+            <img src="{{ item.image }}" alt="{{ item.name }}" />
+            {% if item.stock == 0 %}
+              <span class="sold-out-badge">SOLD OUT</span>
+            {% endif %}
+          </div>
+          <h2>{{ item.name }}</h2>
+          <p class="price">{{ item.price|price }}</p>
+          {% if item.stock > 0 %}
+            <p class="stock">in stock</p>
+          {% else %}
+            <p class="stock sold-out">SOLD OUT</p>
+          {% endif %}
+        </a>
       {% endif %}
-      </div>
-      <h2>{{ item.name }}</h2>
-      <p class="price">{{ item.price|price }}</p>
-      {% if item.stock > 0 %}
-        <p class="stock">in stock</p>
-      {% else %}
-        <p class="stock sold-out">SOLD OUT</p>
-      {% endif %}
-    </a>
-    {% endif %}
-  {% endfor %}
-</section>
+    {% endfor %}
+  </section>
 {% endblock %}

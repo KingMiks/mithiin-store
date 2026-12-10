@@ -1,41 +1,38 @@
 {% extends "base.html" %} {% block title %}{{ product.name }} | Mithiin{%
-endblock %} {% block content %}
-<section class="product-detail">
-  <div class="image-wrap">
-    <img src="{{ product.image }}" alt="{{ product.name }}" />
-    {% if product.stock == 0 %}
-    <span class="sold-out-badge">SOLD OUT</span>
-    {% endif %}
-  </div>
-  <div class="product-info">
-    <h1>{{ product.name }}</h1>
-    <p>Shape: {{ product.shape or "—" }}</p>
-    <p>Carat: {{ product.carat or "—" }}</p>
-    <p>Cut: {{ product.cut | grade }}</p>
-    <p>Color: {{ product.color or "—" }}</p>
-    <p>Clarity: {{ product.clarity or "—" }}</p>
-    <p>Polish: {{ product.polish | grade }}</p>
-    <p>Symmetry: {{ product.symmetry | grade }}</p>
-    <p>Lab: {{ product.lab or "—" }}</p>
-    <p>Report number: {{ product.report_no or "—" }}</p>
-    {% if product.certificate_url %}
-  <p><a href="{{ product.certificate_url }}" target="_blank" rel="noopener">View Certificate</a></p>
-{% endif %}
-{% if product.video_url %}
-  <p><a href="{{ product.video_url }}" target="_blank" rel="noopener">View video</a></p>
-{% endif %}
-    <p class="price">{{ product.price|price }}</p>
-    {% if product.stock > 0 %}
-    <a
-      class="buy-button"
-      href="{{ url_for('shop.checkout', product_id=product.id) }}"
-      >Buy now</a
-    >
-    {% else %}
-    <p class="stock sold-out">SOLD OUT</p>
-    {% endif %}
-    <p>Return to <a href="{{ url_for('shop.search')}}">Search</a></p>
-    <p>Return to <a href="{{ url_for('shop.home')}}">Homepage</a></p>
-  </div>
-</section>
+  endblock %} {% block content %}
+  <section class="product-detail">
+    <div class="image-wrap">
+      <img src="{{ product.image }}" alt="{{ product.name }}" />
+      {% if product.stock == 0 %}
+        <span class="sold-out-badge">SOLD OUT</span>
+      {% endif %}
+    </div>
+    <div class="product-info">
+      <h1>{{ product.name }}</h1>
+      <p>Shape: {{ product.shape or "—" }}</p>
+      <p>Carat: {{ product.carat or "—" }}</p>
+      <p>Cut: {{ product.cut | grade }}</p>
+      <p>Color: {{ product.color or "—" }}</p>
+      <p>Clarity: {{ product.clarity or "—" }}</p>
+      <p>Polish: {{ product.polish | grade }}</p>
+      <p>Symmetry: {{ product.symmetry | grade }}</p>
+      <p>Lab: {{ product.lab or "—" }}</p>
+      <p>Report number: {{ product.report_no or "—" }}</p>
+      {% if product.certificate_url %}
+        <p><a href="{{ product.certificate_url }}" target="_blank" rel="noopener">View Certificate</a></p>
+      {% endif %}
+      {% if product.video_url %}
+        <p><a href="{{ product.video_url }}" target="_blank" rel="noopener">View video</a></p>
+      {% endif %}
+      <p class="price">{{ product.price|price }}</p>
+      {% if product.stock > 0 %}
+        <a class="buy-button"
+           href="{{ url_for('shop.checkout', product_id=product.id) }}">Buy now</a>
+      {% else %}
+        <p class="stock sold-out">SOLD OUT</p>
+      {% endif %}
+      <p>Return to <a href="{{ url_for('shop.search') }}">Search</a></p>
+      <p>Return to <a href="{{ url_for('shop.home') }}">Homepage</a></p>
+    </div>
+  </section>
 {% endblock %}
