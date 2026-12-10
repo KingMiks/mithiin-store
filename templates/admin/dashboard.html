@@ -72,7 +72,4 @@ Page {{results.page}} of {{results.pages}}
 {% if results.has_next %}
   <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.next_num)) }}">Next</a>
 {% endif %}
-
-<a href="{{ url_for('admin.admin_orders') }}">Orders</a>
-<a href="{{ url_for('admin.admin_logout') }}">Logout</a>
 {% endblock %}

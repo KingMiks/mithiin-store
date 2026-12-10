@@ -8,6 +8,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
+    {% if session.get("is_admin", False) %}
+    <div class="admin-bar">
+    <span class="admin-label">ADMIN</span>
+    <a href="{{ url_for('admin.admin_dashboard')  }}">Dashboard</a>
+  <a href="{{ url_for('admin.admin_orders')}}">Orders</a>
+  <a href="{{ url_for('admin.admin_logout')}}">Logout</a>
+  </div>
+  {% endif %}
     <header class="site-header">
       <a href="{{ url_for('shop.home') }}" class="brand">MITHIIN</a>
       <nav>
