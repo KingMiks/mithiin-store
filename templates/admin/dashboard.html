@@ -44,7 +44,7 @@
 <table class="admin-table">
   <thead>
     <tr>
-      <th></th><th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
+      <th></th><th>Image</th><th>Name</th><th>Stone no.</th><th>Shape</th><th>Carat</th>
       <th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
     </tr>
   </thead>
@@ -52,6 +52,13 @@
     {% for item in results.items %}
       <tr>
         <td><input type="checkbox" name="product_ids" value="{{item.id}}" form="bulk-form"></td>
+        <td>
+            {% if item.image %}
+              <img src="{{ item.image }}" alt="" class="thumb" loading="lazy" width="48" height="48">
+            {% else %}
+              <div class="thumb thumb-empty"></div>
+            {% endif %}
+          </td>
         <td>{{ item.name }}</td>
         <td>{{ item.stone_no or "—"}}</td>
         <td>{{ item.shape }}</td>

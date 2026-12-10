@@ -188,6 +188,19 @@ main {
   margin-bottom: 12px;
 }
 
+.thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-empty {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
 .toolbar-group {
   display: flex;
   align-items: center;
