@@ -105,9 +105,9 @@ main {
 
 .price { font-weight: 700; margin-top: 4px; color: var(--color-price); }
 
-.stock { font-size: 0.85rem; color: var(--color-text-muted); }
+.meta { font-size: 0.85rem; color: var(--color-text-muted); }
 
-.stock.sold-out { color: var(--color-sold-out); }
+.meta.sold-out { color: var(--color-sold-out); }
 
 .sold-out-badge {position: absolute; transform: translate(-50%, -50%); top: 50%; left: 50%; color: var(--color-sold-out); font-weight: bold; font-size: 2rem;}
 

@@ -32,7 +32,7 @@
         <a class="buy-button"
            href="{{ url_for('shop.checkout', product_id=product.id) }}">Buy now</a>
       {% else %}
-        <p class="stock sold-out">SOLD OUT</p>
+        <p class="meta sold-out">SOLD OUT</p>
       {% endif %}
       <p>Return to <a href="{{ url_for('shop.search') }}">Search</a></p>
       <p>Return to <a href="{{ url_for('shop.home') }}">Homepage</a></p>

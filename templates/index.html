@@ -22,9 +22,9 @@
           <h2>{{ item.name }}</h2>
           <p class="price">{{ item.price|price }}</p>
           {% if item.stock > 0 %}
-            <p class="stock">in stock</p>
+            <p class="meta">in stock</p>
           {% else %}
-            <p class="stock sold-out">SOLD OUT</p>
+            <p class="meta sold-out">SOLD OUT</p>
           {% endif %}
         </a>
       {% endif %}

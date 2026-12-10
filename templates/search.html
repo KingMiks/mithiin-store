@@ -75,9 +75,23 @@
     <button type="submit">Search</button>
   </form>
   <p>{{ results.total }} stones found</p>
-  {% for p in results.items %}
-    <p><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a> — {{ p.clarity or "—" }} — {{ p.price | price }}</p>
+  <section class="grid">
+  {% for item in results.items %}
+    <a class="card" href="{{ url_for('shop.product_detail', product_id=item.id) }}">
+      <div class="image-wrap">
+        <img src="{{ item.image }}" alt="{{ item.name }}" />
+        {% if item.stock == 0 %}
+          <span class="sold-out-badge">SOLD OUT</span>
+        {% endif %}
+      </div>
+      <h2>{{ item.name }}</h2>
+      <p class="meta">Clarity: {{ item.clarity or "—" }}</p>
+      <p class="price">{{ item.price|price }}</p>
+    </a>
+  {% else %}
+    <p>No stones match these filters.</p>
   {% endfor %}
+</section>
   {% if results.has_prev %}
     <a href="{{ url_for('shop.search', **dict(args, page=results.prev_num)) }}">Previous</a>
   {% endif %}
