@@ -11,14 +11,14 @@
     <header class="site-header">
       <a href="{{ url_for('shop.home') }}" class="brand">MITHIIN</a>
       <nav>
+        <a href="{{ url_for('shop.search') }}">Search</a>
         {% if session.get("user_id") %}
-        <a href="{{ url_for('account.user_logout') }}">Logout</a>
         <a href="{{ url_for('account.orders')  }}">My Orders</a>
         <a href="{{ url_for('account.account_home') }}">My Account</a>
+        <a href="{{ url_for('account.user_logout') }}">Logout</a>
         {% else %}
-        <p> Existing User? <a href="{{ url_for('account.user_login') }}">Login</a></p>
-        <p> New user? <a href="{{ url_for('account.register') }}">Register Here</a></p>
-        <p> Looking for a stone? <a href="{{ url_for('shop.search') }}">Search</a></p>
+        <a href="{{ url_for('account.user_login') }}">Login</a>
+        <a href="{{ url_for('account.register') }}">Register</a>
         {% endif %}
       </nav>
     </header>
