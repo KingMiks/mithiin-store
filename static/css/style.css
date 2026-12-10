@@ -99,7 +99,7 @@ main {
 
 .card:hover { border-color: var(--color-accent); text-decoration: none; }
 
-.card img { width: 100%; border-radius: 4px; margin-bottom: 12px; }
+.card img { width: 100%; border-radius: 4px; margin-bottom: 12px; aspect-ratio: 1/1; object-fit: cover; }
 
 .image-wrap {position: relative}
 
@@ -268,4 +268,7 @@ main {
 @media (max-width: 800px) {
   .table-wrap { overflow-x: auto; }
   .product-detail img { max-width: 100%;}
+  .grid {grid-template-columns: repeat(2, 1fr); gap: 12px;}
+  .card h2 {font-size: 1rem; font-weight: 500;}
+  .sold-out-badge {font-size: 1.25rem}
 }
