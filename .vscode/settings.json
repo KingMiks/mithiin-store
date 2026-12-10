@@ -2,5 +2,6 @@
   "[html]": {
     "editor.defaultFormatter": "monosans.djlint",
     "editor.formatOnSave": true
-  }
+  },
+  "files.eol": "\n"
 }
