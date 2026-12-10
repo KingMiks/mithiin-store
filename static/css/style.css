@@ -249,6 +249,13 @@ main {
   opacity: 0.85;
 }
 
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}
+
 .site-footer {
   padding: 24px;
   border-top: 1px solid var(--color-border);
@@ -260,4 +267,5 @@ main {
 
 @media (max-width: 800px) {
   .table-wrap { overflow-x: auto; }
+  .product-detail img { max-width: 100%;}
 }
