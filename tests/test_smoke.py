@@ -590,3 +590,11 @@ def test_reset_password_changes_password(client):
     assert r.status_code == 302
     db.session.refresh(user)
     assert check_password_hash(user.password_hash, "newpassword1")
+
+def test_filters_box_opens_only_when_filters_are_used(client):
+    response = client.get("/search?shape=OVAL")
+    assert b"<details open>" in response.data
+
+    response= client.get("/search?page=2")
+    assert b"<details open>" not in response.data
+    assert response.status_code == 200

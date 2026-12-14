@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
-<details {% if filters_active %} open {% endif %}>
+<details {% if filters_active %}open{% endif %}>
   <summary> Filters </summary>
   <form method="get" action="{{ url_for('shop.search') }}">
     <select name="shape">
