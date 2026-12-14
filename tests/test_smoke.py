@@ -474,7 +474,7 @@ def test_build_admin_query(client):
 
     assert {p.name for p in build_admin_query({"status": "pending"}).all()} == {"new one", "new two"}   
     assert {p.name for p in build_admin_query({"stone_no": "A-3"}).all()} == {"live"}   
-    assert {p.name for p in build_admin_query({}).all()} == {"new one", "new two", "live", "gone"}      
+    assert {p.name for p in build_admin_query({}).all()} == {"new one", "new two", "live", "gone"}
 
 def test_admin_dashboard_filters_by_status(client):
     make_stone(name="new two", status="pending", stone_no="A-2")
@@ -603,3 +603,8 @@ def test_register_rejects_mismatched_passwords(client):
     response = client.post("/register", data={"email": "new@example.com", "password": "test12345", "confirm": "test23456"}, follow_redirects=True)
     assert b"Passwords do not match." in response.data
     assert User.query.filter_by(email="new@example.com").first() is None
+
+def test_admin_stone_search_ignores_case_and_spaces(client):
+    make_stone(name="new three", status="active", stone_no="PC90C-29")
+    db.session.commit()
+    assert {p.name for p in build_admin_query({"stone_no": " pc90c-29 "})} == {"new three"}

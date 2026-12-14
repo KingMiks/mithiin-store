@@ -10,7 +10,7 @@
   {% endwith %}
   <div class="admin-toolbar">
     <div class="toolbar-group">
-      <p>{{ results.total }} products</p>
+      <p>{{ results.total }} {{ "product" if results.total == 1 else "products" }}</p>
       <form method="get" action="{{ url_for('admin.admin_dashboard') }}">
         <select name="status">
           <option value="">Status: any</option>

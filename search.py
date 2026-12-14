@@ -72,7 +72,7 @@ def build_admin_query(args):
     if status in STATUSES:
         query = query.filter(Product.status == status)
 
-    stone_no = args.get("stone_no")
+    stone_no = args.get("stone_no", "").upper().strip()
     if stone_no:
         query = query.filter(Product.stone_no == stone_no)
 

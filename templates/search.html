@@ -77,7 +77,9 @@
     <button type="submit">Search</button>
   </form>
   </details>
-  <p>{{ results.total }} stones found</p>
+  {% if results.total > 0 %}
+  <p>{{ results.total }} {{ "stone" if results.total == 1 else "stones" }} found</p>
+  {% endif %}
   <section class="grid">
   {% for item in results.items %}
     <a class="card" href="{{ url_for('shop.product_detail', product_id=item.id) }}">
@@ -98,9 +100,12 @@
   {% if results.has_prev %}
     <a href="{{ url_for('shop.search', **dict(args, page=results.prev_num)) }}">Previous</a>
   {% endif %}
+  {% if results.total > 0 %}
   Page {{ results.page }} of {{ results.pages }}
+  {% endif %}
   {% if results.has_next %}
     <a href="{{ url_for('shop.search', **dict(args, page=results.next_num)) }}">Next</a>
   {% endif %}
+
   <a href="{{ url_for('shop.home') }}">Homepage</a>
 {% endblock %}
