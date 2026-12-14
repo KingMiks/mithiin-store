@@ -10,7 +10,7 @@ from flask import (
     url_for,
 )
 
-from helpers import get_product, get_public_inventory
+from helpers import get_product, get_newest_stones
 from models import User, db
 from orders import fulfill_checkout
 from search import build_search_query, MAIN_SHAPES, SORT_LABELS, CLARITY_ORDER, COLOR_ORDER, LABS
@@ -19,7 +19,7 @@ shop = Blueprint("shop", __name__)
 
 @shop.route("/")
 def home():
-    inventory = get_public_inventory()
+    inventory = get_newest_stones()
     return render_template("index.html", inventory=inventory)
 
 

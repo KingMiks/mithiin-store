@@ -40,8 +40,9 @@ def get_inventory():
     """Return all products from the database (kept up to date by the gemstore sync)."""
     return Product.query.all()
 
-def get_public_inventory():
-    product = Product.query.filter(Product.status.in_(["active", "coming_soon"])).all()
+def get_newest_stones():
+    """Returns the 12 newest stones shoppers can see (active or coming soon), newest first."""
+    product = Product.query.filter(Product.status.in_(["active", "coming_soon"])).order_by(Product.id.desc()).limit(12).all()
     return product
 
 def get_product(product_id):
