@@ -57,15 +57,15 @@ def test_register_rejects_short_password(client):
     assert User.query.filter_by(email="new@example.com").first() is None
 
 def test_register_creates_user(client):
-    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123"}, follow_redirects=True)
+    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123", "confirm": "longenough123"}, follow_redirects=True)
     assert response.status_code == 200
     assert User.query.filter_by(email="new@example.com").first() is not None
     user = User.query.filter_by(email="new@example.com").first()
     assert user.password_hash != "longenough123"
 
 def test_register_rejects_duplicates_email(client):
-    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123"}, follow_redirects=True)
-    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123"}, follow_redirects=True)
+    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123", "confirm": "longenough123"}, follow_redirects=True)
+    response = client.post("/register", data={"email": "new@example.com", "password":"longenough123", "confirm": "longenough123"}, follow_redirects=True)
     assert b"Email already registered" in response.data
     assert User.query.filter_by(email ="new@example.com").count()==1
 
@@ -598,3 +598,8 @@ def test_filters_box_opens_only_when_filters_are_used(client):
     response= client.get("/search?page=2")
     assert b"<details open>" not in response.data
     assert response.status_code == 200
+
+def test_register_rejects_mismatched_passwords(client):
+    response = client.post("/register", data={"email": "new@example.com", "password": "test12345", "confirm": "test23456"}, follow_redirects=True)
+    assert b"Passwords do not match." in response.data
+    assert User.query.filter_by(email="new@example.com").first() is None

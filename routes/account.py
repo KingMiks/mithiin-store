@@ -32,6 +32,10 @@ def register():
         if len(password) < 8:
             flash("Password must be at least 8 characters.")
             return redirect(url_for('account.register'))
+        confirm = request.form.get("confirm", "")
+        if password != confirm:
+            flash("Passwords do not match.")
+            return redirect(url_for('account.register'))
         if user is not None:
             flash("Email already registered")
             return redirect(url_for('account.register'))
@@ -126,7 +130,7 @@ def reset_password(token):
             return redirect(url_for('account.reset_password', token=token))
         confirm = request.form.get("confirm", "")
         if password != confirm:
-            flash("Passwords don't match.")
+            flash("Passwords do not match.")
             return redirect(url_for('account.reset_password', token=token))
         user.password_hash = generate_password_hash(password)
         db.session.commit()

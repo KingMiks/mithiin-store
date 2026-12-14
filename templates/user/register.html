@@ -17,6 +17,11 @@
            id="password"
            type="password"
            placeholder="At least 8 characters">
+    <label for="confirm">Confirm password:</label>
+    <input name="confirm"
+           id="confirm"
+           type="password"
+           placeholder="Passwords must match">
     <button type="submit">Register</button>
   </form>
   <p>Return to <a href="{{ url_for('shop.home') }}">Homepage</a></p>
