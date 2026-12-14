@@ -92,7 +92,9 @@ def checkout_success():
 @shop.route("/search")
 def search():
     query = build_search_query(request.args)
+    filters_only = request.args.to_dict()
+    filters_only.pop("page", None)
     page = request.args.get("page", 1, type=int)
 
     results = query.paginate(page=page, per_page=24, error_out=False)
-    return render_template("search.html", results=results, shapes=MAIN_SHAPES, sort_labels=SORT_LABELS, clarity=CLARITY_ORDER, colors=COLOR_ORDER, labs=LABS, args=request.args.to_dict())
+    return render_template("search.html", results=results, shapes=MAIN_SHAPES, sort_labels=SORT_LABELS, clarity=CLARITY_ORDER, colors=COLOR_ORDER, labs=LABS, args=request.args.to_dict(), filters_active=bool(filters_only))

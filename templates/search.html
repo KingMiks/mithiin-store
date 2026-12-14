@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Search{% endblock %}
 {% block content %}
+<details {% if filters_active %} open {% endif %}>
+  <summary> Filters </summary>
   <form method="get" action="{{ url_for('shop.search') }}">
     <select name="shape">
       <option value="">Shape: any</option>
@@ -74,6 +76,7 @@
     </select>
     <button type="submit">Search</button>
   </form>
+  </details>
   <p>{{ results.total }} stones found</p>
   <section class="grid">
   {% for item in results.items %}
