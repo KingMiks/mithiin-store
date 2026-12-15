@@ -12,7 +12,8 @@
     <div class="toolbar-group">
       <p>{{ results.total }} {{ "product" if results.total == 1 else "products" }}</p>
       <form method="get" action="{{ url_for('admin.admin_dashboard') }}">
-        <select name="status">
+        <label for="filter-status">Filter status:</label>
+        <select name="status" id="filter-status">
           <option value="">Status: any</option>
           {% for s in statuses %}
             <option value="{{ s }}"
@@ -38,7 +39,8 @@
         method="post"
         action="{{ url_for('admin.admin_bulk_status') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <select name="status">
+    <label for="bulk-status">Set selected to: </label>
+    <select name="status" id="bulk-status">
       {% for st in statuses %}
         <option value="{{ st }}">{{ st }}</option>
       {% endfor %}
