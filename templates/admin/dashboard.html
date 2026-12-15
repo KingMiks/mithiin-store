@@ -51,7 +51,7 @@
     <table class="admin-table">
       <thead>
         <tr>
-          <th></th>
+          <th><input type="checkbox" id="select-all" aria-label="Select all on this page"></th>
           <th>Image</th>
           <th>Name</th>
           <th>Stone no.</th>
@@ -116,4 +116,5 @@
   {% if results.has_next %}
     <a href="{{ url_for('admin.admin_dashboard', **dict(args, page=results.next_num)) }}">Next</a>
   {% endif %}
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
 {% endblock %}
