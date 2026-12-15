@@ -8,17 +8,17 @@
     <label>Shape</label>
     <input name="shape"
            type="text"
-           value="{{ product.shape if product else '' }}">
+           value="{{ product.shape if product else '' }}" {% if product and product.is_synced %}readonly{% endif %}>
     <label>Carat</label>
     <input name="carat"
            type="number"
            step="0.01"
-           value="{{ product.carat if product else '' }}">
+           value="{{ product.carat if product else '' }}" {% if product and product.is_synced %}readonly{% endif %}>
     <label>Price</label>
     <input name="price"
            type="number"
            step="0.01"
-           value="{{ product.price| dollars if product else '' }}">
+           value="{{ product.price| dollars if product else '' }}" {% if product and product.is_synced %}readonly{% endif %}>
     <label>Stock</label>
     <input name="stock"
            type="number"
@@ -26,7 +26,7 @@
     <label>Image</label>
     <input name="image"
            type="text"
-           value="{{ product.image if product else '' }}">
+           value="{{ product.image if product else '' }}" {% if product and product.is_synced %}readonly{% endif %}>
     <label>Status</label>
     <select name="status">
       <option value="active"

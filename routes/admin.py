@@ -63,12 +63,13 @@ def admin_edit(product_id):
             abort(404)
     if request.method == "POST":
         product.name = request.form.get("name")
-        product.shape = request.form.get("shape")
-        product.carat = float(request.form.get("carat"))
-        product.price = to_cents(request.form.get("price"))
         product.stock = int(request.form.get("stock"))
-        product.image = request.form.get("image")
         product.status = request.form.get("status")
+        if not product.is_synced:
+            product.carat = float(request.form.get("carat"))
+            product.price = to_cents(request.form.get("price"))
+            product.image = request.form.get("image")
+            product.shape = request.form.get("shape")
         db.session.commit()
         return redirect(url_for("admin.admin_dashboard"))
     return render_template("admin/form.html", product=product)

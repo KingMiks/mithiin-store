@@ -616,3 +616,14 @@ def test_admin_cannot_delete_synced_stone(client):
         sess["is_admin"] = True
     r = client.post(f"/admin/delete/{product.id}")
     assert db.session.get(Product, product.id) is not None
+
+def test_edit_synced_stones_keeps_gemstore_fields(client):
+    product = make_stone(name="new stone", status="active", stone_no="X-1", carat=1.0, stock=1)
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.post(f"/admin/edit/{product.id}", data= {"name": "new stone", "status": "active", "stone_no": "X-1", "carat": "9.99", "stock": "5", 
+                                                        "shape":"PEAR", "price": "100.00", "image": "https://example.com/x.jpg"})        
+    db.session.refresh(product)
+    assert product.carat == 1
+    assert product.stock == 5
