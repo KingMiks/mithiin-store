@@ -627,3 +627,14 @@ def test_edit_synced_stones_keeps_gemstore_fields(client):
     db.session.refresh(product)
     assert product.carat == 1
     assert product.stock == 5
+
+def test_edit_rejects_unknown_status(client):
+    product = make_stone(name="new stone", status="active")
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.post(f"/admin/edit/{product.id}", data= {"name": "stone", "status": "banana", "stone_no": "X-1", "carat": "9.99", "stock": "5", 
+                                                            "shape":"PEAR", "price": "100.00", "image": "https://example.com/x.jpg"})  
+    db.session.refresh(product)
+    assert product.status == "active"
+    assert product.name == "new stone"

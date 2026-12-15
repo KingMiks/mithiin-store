@@ -62,9 +62,13 @@ def admin_edit(product_id):
     if product is None:
             abort(404)
     if request.method == "POST":
+        status = request.form.get("status")
+        if status not in STATUSES:
+            flash("Status invalid, nothing was saved.")
+            return redirect(url_for("admin.admin_dashboard"))
         product.name = request.form.get("name")
         product.stock = int(request.form.get("stock"))
-        product.status = request.form.get("status")
+        product.status = status
         if not product.is_synced:
             product.carat = float(request.form.get("carat"))
             product.price = to_cents(request.form.get("price"))
