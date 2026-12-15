@@ -249,7 +249,7 @@ main {
   opacity: 0.85;
 }
 
-.account {
+.form-stack {
   display: flex;
   flex-direction: column;
   gap: 8px;
