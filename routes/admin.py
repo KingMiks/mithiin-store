@@ -53,7 +53,7 @@ def admin_add():
         db.session.add(new_product)
         db.session.commit()
         return redirect(url_for("admin.admin_dashboard"))
-    return render_template("admin/form.html")
+    return render_template("admin/form.html", statuses=STATUSES)
 
 @admin.route("/admin/edit/<int:product_id>", methods = ["GET", "POST"])
 @admin_required
@@ -76,7 +76,7 @@ def admin_edit(product_id):
             product.shape = request.form.get("shape")
         db.session.commit()
         return redirect(url_for("admin.admin_dashboard"))
-    return render_template("admin/form.html", product=product)
+    return render_template("admin/form.html", product=product, statuses=STATUSES)
 
 @admin.route("/admin/logout", methods = ["GET"])
 @admin_required

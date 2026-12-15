@@ -638,3 +638,11 @@ def test_edit_rejects_unknown_status(client):
     db.session.refresh(product)
     assert product.status == "active"
     assert product.name == "new stone"
+
+def test_load_edit_page_of_pending_stone_has_pending_selected(client):
+    product = make_stone(name="new stone", status="pending")
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.get(f"/admin/edit/{product.id}")
+    assert b'value="pending" selected' in r.data 
