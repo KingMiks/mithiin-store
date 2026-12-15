@@ -25,6 +25,10 @@ class Product(db.Model):
     report_no = db.Column(db.String(200))
     certificate_url = db.Column(db.String(500))
     video_url = db.Column(db.String(500))
+    
+    @property
+    def is_synced(self):
+        return self.stone_no is not None
 
 class Order(db.Model):
     id = db.Column(db.Integer, primary_key=True)

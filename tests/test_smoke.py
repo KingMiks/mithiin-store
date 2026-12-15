@@ -608,3 +608,11 @@ def test_admin_stone_search_ignores_case_and_spaces(client):
     make_stone(name="new three", status="active", stone_no="PC90C-29")
     db.session.commit()
     assert {p.name for p in build_admin_query({"stone_no": " pc90c-29 "})} == {"new three"}
+
+def test_admin_cannot_delete_synced_stone(client):
+    product = make_stone(name="test stone", status="active", stone_no="X-1")
+    db.session.commit()
+    with client.session_transaction() as sess:
+        sess["is_admin"] = True
+    r = client.post(f"/admin/delete/{product.id}")
+    assert db.session.get(Product, product.id) is not None

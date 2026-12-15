@@ -87,6 +87,8 @@ def admin_delete(product_id):
         abort(404)
     if Order.query.filter_by(product_id=product_id).first() is not None:
         flash("Orders of this item exist. Cannot delete this item")
+    elif product.is_synced:
+        flash("Synced stones can't be deleted (the next sync would re-add them). Set the status to hidden instead.")
     else:
         db.session.delete(product)
         db.session.commit()
