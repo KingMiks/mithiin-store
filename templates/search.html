@@ -4,15 +4,27 @@
 <details {% if filters_active %}open{% endif %}>
   <summary> Filters </summary>
   <form method="get" action="{{ url_for('shop.search') }}">
-    <select name="shape">
-      <option value="">Shape: any</option>
+    <fieldset class="shape-picker">
+      <legend>Shape</legend>
+
+      <input type="radio" name="shape" value="" id="shape-any"
+            {% if not request.args.get('shape') %}checked{% endif %}>
+      <label for="shape-any"><span>Any</span></label>
       {% for s in shapes %}
-        <option value="{{ s }}"
-                {% if s == request.args.get('shape') %}selected{% endif %}>{{ s }}</option>
-      {% endfor %}
-      <option value="OTHER"
-              {% if "OTHER" == request.args.get('shape') %}selected{% endif %}>OTHER</option>
-    </select>
+      <input type="radio" name="shape" value="{{ s }}" id="shape-{{ s }}"
+              {% if s == request.args.get('shape') %}checked{% endif %}>
+      <label for="shape-{{ s }}">
+        {% include "shapes/" ~s|lower ~ ".svg" %}
+        <span>{{ s }}</span>
+    </label>
+  {% endfor %}
+  <input type="radio" name="shape" value="OTHER" id="OTHER"
+          {% if "OTHER" == request.args.get('shape') %}checked{% endif %}>
+      <label for="OTHER">
+        {% include "shapes/" ~"OTHER"|lower ~ ".svg" %}
+        <span>OTHER</span>
+      </label>
+    </fieldset>
     <select name="sort">
       {% for code, label in sort_labels.items() %}
         <option value="{{ code }}"
