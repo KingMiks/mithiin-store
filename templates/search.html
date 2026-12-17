@@ -55,6 +55,10 @@
            name="max_price"
            placeholder="Max price ($)"
            value="{{ request.args.get('max_price', '') }}">
+    <div class="range-pair" data-min-box="min_price" data-max-box="max_price">
+      <input type="range" class="range-min" min="0" max="25000" step="50" value="0" aria-label="Minimum price">
+      <input type="range" class="range-max" min="0" max="25000" step="50" value="25000" aria-label="Maximum price">
+    </div>
     <select name="clarity_worst">
       <option value="">Worst clarity: any</option>
       {% for cl in clarity %}
